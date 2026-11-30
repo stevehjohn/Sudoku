@@ -21,3 +21,4 @@ Puzzles/21[[:space:]]Clues.txt filter=lfs diff=lfs merge=lfs -text
 Puzzles/22[[:space:]]Clues.txt filter=lfs diff=lfs merge=lfs -text
 Puzzles/23[[:space:]]Clues.txt filter=lfs diff=lfs merge=lfs -text
 Puzzles/24[[:space:]]Clues.txt filter=lfs diff=lfs merge=lfs -text
+*.html linguist-generated=true
