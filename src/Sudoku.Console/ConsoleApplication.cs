@@ -66,6 +66,8 @@ public class ConsoleApplication
 
             Out("   G: Generate puzzles");
 
+            Out("   R: Generate puzzles, custom thread count");
+
             Out("   Q: Exit application\n");
 
             while (true)
@@ -233,6 +235,19 @@ public class ConsoleApplication
                     break;
                 }
 
+                if (response == "r")
+                {
+                    GeneratePuzzles(true);
+
+                    Out();
+
+                    Out("Press any key to continue.");
+
+                    System.Console.ReadKey();
+
+                    break;
+                }
+
                 Out();
 
                 Out("Unknown command, please try again.\n");
@@ -295,7 +310,7 @@ public class ConsoleApplication
         visualiser.Visualise(1, 1);
     }
 
-    private void GeneratePuzzles()
+    private void GeneratePuzzles(bool customThreads = false)
     {
         System.Console.Write("\n Clues to leave (17 - 72): ");
 
@@ -330,10 +345,26 @@ public class ConsoleApplication
             return;
         }
 
-        GeneratePuzzles(clues, puzzles, isomorphs);
+        var threads = 0;
+
+        if (customThreads)
+        {
+            System.Console.Write("\n Number of threads to use: ");
+
+            response = System.Console.ReadLine();
+
+            if (! int.TryParse(response, out threads))
+            {
+                Out("\n Invalid input.");
+
+                return;
+            }
+        }
+
+        GeneratePuzzles(clues, puzzles, isomorphs, threads);
     }
 
-    private void GeneratePuzzles(int clues, int puzzleCount, int isomorphCount)
+    private void GeneratePuzzles(int clues, int puzzleCount, int isomorphCount, int threads)
     {
         System.Console.Clear();
 
@@ -366,7 +397,7 @@ public class ConsoleApplication
 
             GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
-            BulkGenerator.Generate(puzzleCount, clues, isomorphCount, PuzzleGenerated);
+            BulkGenerator.Generate(puzzleCount, clues, isomorphCount, PuzzleGenerated, threads);
 
             GCSettings.LatencyMode = oldMode;
 

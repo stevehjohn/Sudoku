@@ -5,10 +5,10 @@ namespace Sudoku;
 public static class BulkGenerator
 {
     private static readonly Lock FileLock = new();
-    
-    public static void Generate(int quantity, int cluesToLeave, int isomorphCount, Action<int[]> callback)
+
+    public static void Generate(int quantity, int cluesToLeave, int isomorphCount, Action<int[]> callback, int threads = 0)
     {
-        var workers = Math.Max(Environment.ProcessorCount / 2, 1);
+        var workers = Math.Max(threads == 0 ? Environment.ProcessorCount / 2 : threads, 1);
 
         var count = 0;
 
@@ -27,7 +27,7 @@ public static class BulkGenerator
             < 25 => 100,
             _ => 1_000
         };
-        
+
         if (cluesToLeave < 21)
         {
             lock (FileLock)
@@ -70,7 +70,7 @@ public static class BulkGenerator
                     var result = generator.Generate(puzzle, cluesToLeave, cancellationToken);
 
                     puzzleUsages++;
-                    
+
                     if (! result.Succeeded && generator.LastSearchExhausted)
                     {
                         puzzleUsages = solvedPuzzleReuseCount;
@@ -107,7 +107,7 @@ public static class BulkGenerator
 
                                 break;
                             }
-                            
+
                             lock (callbackLock)
                             {
                                 callback(isomorphs[isomorph]);
