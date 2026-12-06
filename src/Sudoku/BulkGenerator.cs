@@ -8,7 +8,7 @@ public static class BulkGenerator
     
     public static void Generate(int quantity, int cluesToLeave, int isomorphCount, Action<int[]> callback)
     {
-        var workers = Math.Max(Environment.ProcessorCount, 1);
+        var workers = Math.Max(Environment.ProcessorCount / 2, 1);
 
         var count = 0;
 
