@@ -38,10 +38,8 @@ public static class BulkGenerator
 
         for (var i = 0; i < workers; i++)
         {
-            // IGenerator generator = cluesToLeave < 22 ? new HittingSetGenerator() : new Generator();
+            IGenerator generator = cluesToLeave < 22 ? new HittingSetGenerator() : new Generator();
 
-            IGenerator generator = new Generator();
-            
             tasks[i] = Task.Run(() =>
             {
                 var puzzleUsages = -1;
