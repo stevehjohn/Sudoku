@@ -53,7 +53,7 @@ public class HittingSetGenerator : IGenerator
 
     private Int128 _found;
 
-    public (bool Succeeded, int[] Puzzle) Generate(int[] solvedPuzzle, int cluesToLeave, CancellationToken cancellationToken)
+    public (bool Succeeded, int[] Puzzle) Generate(int[] solvedPuzzle, int cluesToLeave, bool minimal, CancellationToken cancellationToken)
     {
         LastSearchExhausted = false;
 

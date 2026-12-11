@@ -49,19 +49,19 @@ public class Generator : IGenerator
         _random = new Random(seed);
     }
 
-    public (bool Succeeded, int[] Puzzle) Generate(int cluesToLeave)
+    public (bool Succeeded, int[] Puzzle) Generate(int cluesToLeave, bool minimal)
     {
-        return Generate(cluesToLeave, CancellationToken.None);
+        return Generate(cluesToLeave, minimal, CancellationToken.None);
     }
 
-    public (bool Succeeded, int[] Puzzle) Generate(int cluesToLeave, CancellationToken cancellationToken)
+    public (bool Succeeded, int[] Puzzle) Generate(int cluesToLeave, bool minimal, CancellationToken cancellationToken)
     {
         var puzzle = CreateSolvedPuzzle();
 
-        return Generate(puzzle, cluesToLeave, cancellationToken);
+        return Generate(puzzle, cluesToLeave, minimal, cancellationToken);
     }
 
-    public (bool Succeeded, int[] Puzzle) Generate(int[] solvedPuzzle, int cluesToLeave, CancellationToken cancellationToken)
+    public (bool Succeeded, int[] Puzzle) Generate(int[] solvedPuzzle, int cluesToLeave, bool minimal, CancellationToken cancellationToken)
     {
         var puzzle = new int[81];
 

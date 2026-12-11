@@ -67,7 +67,7 @@ public static class BulkGenerator
                         puzzleUsages = 0;
                     }
 
-                    var result = generator.Generate(puzzle, cluesToLeave, cancellationToken);
+                    var result = generator.Generate(puzzle, cluesToLeave, minimal, cancellationToken);
 
                     puzzleUsages++;
 

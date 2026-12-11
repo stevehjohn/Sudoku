@@ -13,7 +13,7 @@ public class IntArrayExtensionsTests
 
         var puzzle = generator.CreateSolvedPuzzle();
         
-        puzzle = generator.Generate(puzzle, 30, CancellationToken.None).Puzzle;
+        puzzle = generator.Generate(puzzle, 30, false, CancellationToken.None).Puzzle;
     
         var y = Console.CursorTop;
     
