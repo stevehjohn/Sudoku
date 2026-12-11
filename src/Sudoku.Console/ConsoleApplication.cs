@@ -325,7 +325,7 @@ public class ConsoleApplication
         visualiser.Visualise(1, 1);
     }
 
-    private void GenerateMinimalPuzzles(bool customThreads = false)
+    private void GenerateMinimalPuzzles()
     {
         System.Console.Write("\n Maximum clues to leave (17 - 72): ");
 
