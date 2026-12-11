@@ -107,7 +107,7 @@ public class BulkSolver
                         if (solution.Steps < _steps.Minimum)
                         {
                             _steps.Minimum = solution.Steps;
-                            
+
                             File.WriteAllText($"{FileHelper.GetPuzzlesPath()}/Least Steps.txt", string.Join(string.Empty, _puzzles[i].Puzzle).Replace('0', '.'));
                         }
 
@@ -174,7 +174,7 @@ public class BulkSolver
                 {
                     continue;
                 }
-                
+
                 System.Console.WriteLine();
 
                 i = 0;
@@ -276,18 +276,98 @@ public class BulkSolver
 
         var previousMove = new Move(-1, -1, -1, MoveType.Guess);
 
-        foreach (var move in solution)
+        if (solution != null)
         {
-            if (System.Console.KeyAvailable)
+            foreach (var move in solution)
             {
-                sleep = false;
+                if (System.Console.KeyAvailable)
+                {
+                    sleep = false;
 
-                System.Console.ReadKey();
-            }
+                    System.Console.ReadKey();
+                }
 
-            if (historyType == HistoryType.SolutionOnly)
-            {
-                for (var i = 0; i < 5; i++)
+                if (historyType == HistoryType.SolutionOnly)
+                {
+                    for (var i = 0; i < 5; i++)
+                    {
+                        yIncrement = 0;
+
+                        if (move.Y > 2)
+                        {
+                            yIncrement++;
+                        }
+
+                        if (move.Y > 5)
+                        {
+                            yIncrement++;
+                        }
+
+                        System.Console.CursorTop = move.Y + 2 + yIncrement;
+
+                        System.Console.CursorLeft = 30 + move.X * 2;
+
+                        if (move.X > 2)
+                        {
+                            System.Console.CursorLeft += 2;
+                        }
+
+                        if (move.X > 5)
+                        {
+                            System.Console.CursorLeft += 2;
+                        }
+
+                        if (i % 2 == 0)
+                        {
+                            System.Console.Write(move.Value);
+                        }
+                        else
+                        {
+                            System.Console.Write(" ");
+                        }
+
+                        if (sleep)
+                        {
+                            Thread.Sleep(100);
+                        }
+                    }
+
+                    if (sleep)
+                    {
+                        Thread.Sleep(500);
+                    }
+
+                    System.Console.ForegroundColor = color;
+
+                    yIncrement = 0;
+
+                    if (move.Y > 2)
+                    {
+                        yIncrement++;
+                    }
+
+                    if (move.Y > 5)
+                    {
+                        yIncrement++;
+                    }
+
+                    System.Console.CursorTop = move.Y + 2 + yIncrement;
+
+                    System.Console.CursorLeft = 30 + move.X * 2;
+
+                    if (move.X > 2)
+                    {
+                        System.Console.CursorLeft += 2;
+                    }
+
+                    if (move.X > 5)
+                    {
+                        System.Console.CursorLeft += 2;
+                    }
+
+                    System.Console.Write(move.Value);
+                }
+                else
                 {
                     yIncrement = 0;
 
@@ -315,132 +395,55 @@ public class BulkSolver
                         System.Console.CursorLeft += 2;
                     }
 
-                    if (i % 2 == 0)
+                    System.Console.Write(move.Type is MoveType.Backtrack or MoveType.NoCandidates ? " " : move.Value.ToString());
+
+                    System.Console.ForegroundColor = color;
+
+                    if (previousMove.X > -1)
                     {
-                        System.Console.Write(move.Value);
-                    }
-                    else
-                    {
-                        System.Console.Write(" ");
-                    }
+                        yIncrement = 0;
 
-                    if (sleep)
-                    {
-                        Thread.Sleep(100);
-                    }
-                }
+                        if (previousMove.Y > 2)
+                        {
+                            yIncrement++;
+                        }
 
-                if (sleep)
-                {
-                    Thread.Sleep(500);
-                }
+                        if (previousMove.Y > 5)
+                        {
+                            yIncrement++;
+                        }
 
-                System.Console.ForegroundColor = color;
+                        System.Console.CursorTop = previousMove.Y + 2 + yIncrement;
 
-                yIncrement = 0;
+                        System.Console.CursorLeft = 30 + previousMove.X * 2;
 
-                if (move.Y > 2)
-                {
-                    yIncrement++;
-                }
+                        if (previousMove.X > 2)
+                        {
+                            System.Console.CursorLeft += 2;
+                        }
 
-                if (move.Y > 5)
-                {
-                    yIncrement++;
-                }
+                        if (previousMove.X > 5)
+                        {
+                            System.Console.CursorLeft += 2;
+                        }
 
-                System.Console.CursorTop = move.Y + 2 + yIncrement;
-
-                System.Console.CursorLeft = 30 + move.X * 2;
-
-                if (move.X > 2)
-                {
-                    System.Console.CursorLeft += 2;
-                }
-
-                if (move.X > 5)
-                {
-                    System.Console.CursorLeft += 2;
-                }
-
-                System.Console.Write(move.Value);
-            }
-            else
-            {
-                yIncrement = 0;
-
-                if (move.Y > 2)
-                {
-                    yIncrement++;
-                }
-
-                if (move.Y > 5)
-                {
-                    yIncrement++;
-                }
-
-                System.Console.CursorTop = move.Y + 2 + yIncrement;
-
-                System.Console.CursorLeft = 30 + move.X * 2;
-
-                if (move.X > 2)
-                {
-                    System.Console.CursorLeft += 2;
-                }
-
-                if (move.X > 5)
-                {
-                    System.Console.CursorLeft += 2;
-                }
-
-                System.Console.Write(move.Type  is MoveType.Backtrack or MoveType.NoCandidates ? " " : move.Value.ToString());
-
-                System.Console.ForegroundColor = color;
-
-                if (previousMove.X > -1)
-                {
-                    yIncrement = 0;
-
-                    if (previousMove.Y > 2)
-                    {
-                        yIncrement++;
+                        System.Console.Write(previousMove.Type is MoveType.Backtrack or MoveType.NoCandidates ? " " : previousMove.Value.ToString());
                     }
 
-                    if (previousMove.Y > 5)
-                    {
-                        yIncrement++;
-                    }
+                    previousMove = move;
 
-                    System.Console.CursorTop = previousMove.Y + 2 + yIncrement;
+                    System.Console.CursorTop = 0;
 
-                    System.Console.CursorLeft = 30 + previousMove.X * 2;
+                    step++;
 
-                    if (previousMove.X > 2)
-                    {
-                        System.Console.CursorLeft += 2;
-                    }
+                    var stepText = $"Move: {step:N0}/{solution.Count:N0}";
 
-                    if (previousMove.X > 5)
-                    {
-                        System.Console.CursorLeft += 2;
-                    }
+                    System.Console.CursorLeft = 40 - stepText.Length / 2;
 
-                    System.Console.Write(previousMove.Type is MoveType.Backtrack or MoveType.NoCandidates ? " " : previousMove.Value.ToString());
+                    System.Console.Write(stepText);
+
+                    Thread.Sleep(10);
                 }
-
-                previousMove = move;
-
-                System.Console.CursorTop = 0;
-
-                step++;
-
-                var stepText = $"Move: {step:N0}/{solution.Count:N0}";
-
-                System.Console.CursorLeft = 40 - stepText.Length / 2;
-
-                System.Console.Write(stepText);
-
-                Thread.Sleep(10);
             }
         }
 
