@@ -80,7 +80,21 @@ public class Generator : IGenerator
         while (! cancellationToken.IsCancellationRequested)
         {
             InitialiseDigitCounts();
+            
+            if (minimal)
+            {
+                var remaining = PuzzleMinimiser.Minimise(puzzle, _originalPuzzle, _solver, _random, cancellationToken);
 
+                if (remaining <= cluesToLeave)
+                {
+                    return (true, puzzle);
+                }
+            }
+            else if (RemoveCells(puzzle, 81 - cluesToLeave, cluesToLeave, cancellationToken) == RemoveResult.Success)
+            {
+                return (true, puzzle);
+            }
+            
             if (RemoveCells(puzzle, 81 - cluesToLeave, cluesToLeave, cancellationToken) == RemoveResult.Success)
             {
                 return (true, puzzle);

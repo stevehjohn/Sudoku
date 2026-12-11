@@ -87,7 +87,7 @@ public class HittingSetGenerator : IGenerator
 
         if (Search(0, 0, 0))
         {
-            BuildPuzzle(puzzle);
+            BuildPuzzle(puzzle, minimal);
 
             var solver = new Solver();
 
@@ -416,7 +416,7 @@ public class HittingSetGenerator : IGenerator
         }
     }
 
-    private void BuildPuzzle(int[] puzzle)
+    private void BuildPuzzle(int[] puzzle, bool minimal)
     {
         var count = 0;
 
@@ -425,13 +425,18 @@ public class HittingSetGenerator : IGenerator
             if ((_found & CellBits[i]) != 0)
             {
                 puzzle[i] = _solution[i];
-
+                
                 count++;
             }
             else
             {
                 puzzle[i] = 0;
             }
+        }
+
+        if (minimal)
+        {
+            return;
         }
 
         while (count < _clues)
@@ -444,7 +449,7 @@ public class HittingSetGenerator : IGenerator
             }
 
             puzzle[cell] = _solution[cell];
-
+            
             count++;
         }
     }
