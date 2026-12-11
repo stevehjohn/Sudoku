@@ -48,7 +48,7 @@ public static class BulkGenerator
 
                 while (! cancellationToken.IsCancellationRequested)
                 {
-                    if (Volatile.Read(ref count) >= quantity)
+                    if (Volatile.Read(ref count) >= quantity && quantity > 0)
                     {
                         cancellationTokenSource.Cancel();
 
@@ -83,7 +83,7 @@ public static class BulkGenerator
 
                     puzzleUsages = solvedPuzzleReuseCount;
 
-                    if (Interlocked.Increment(ref count) > quantity)
+                    if (Interlocked.Increment(ref count) > quantity && quantity > 0)
                     {
                         cancellationTokenSource.Cancel();
 
@@ -101,7 +101,7 @@ public static class BulkGenerator
 
                         for (var isomorph = 0; isomorph < isomorphCount; isomorph++)
                         {
-                            if (Interlocked.Increment(ref count) > quantity)
+                            if (Interlocked.Increment(ref count) > quantity && quantity > 0)
                             {
                                 cancellationTokenSource.Cancel();
 
