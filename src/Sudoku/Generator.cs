@@ -66,7 +66,7 @@ public class Generator : IGenerator
         var puzzle = new int[81];
 
         solvedPuzzle.AsSpan().CopyTo(puzzle);
-
+        
         solvedPuzzle.AsSpan().CopyTo(_originalPuzzle);
 
         var puzzleUseCount = 0;
@@ -74,29 +74,20 @@ public class Generator : IGenerator
         ClearUnavoidableSets();
 
         _uniquenessChecks = 0;
-
+        
         _removalFailures = 0;
 
         while (! cancellationToken.IsCancellationRequested)
         {
             InitialiseDigitCounts();
-            
-            if (minimal)
-            {
-                var remaining = PuzzleMinimiser.Minimise(puzzle, _originalPuzzle, _solver, _random, cancellationToken);
 
-                if (remaining <= cluesToLeave)
-                {
-                    return (true, puzzle);
-                }
-            }
-            else if (RemoveCells(puzzle, 81 - cluesToLeave, cluesToLeave, cancellationToken) == RemoveResult.Success)
-            {
-                return (true, puzzle);
-            }
-            
             if (RemoveCells(puzzle, 81 - cluesToLeave, cluesToLeave, cancellationToken) == RemoveResult.Success)
             {
+                if (minimal)
+                {
+                    PuzzleMinimiser.Minimise(puzzle, _originalPuzzle, _solver, _random, cancellationToken);
+                }
+
                 return (true, puzzle);
             }
 
