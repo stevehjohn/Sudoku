@@ -66,6 +66,8 @@ public class ConsoleApplication
 
             Out("   G: Generate puzzles");
 
+            Out("   M: Generate minimal puzzles");
+
             Out("   R: Generate puzzles, custom thread count");
 
             Out("   Q: Exit application\n");
@@ -235,6 +237,19 @@ public class ConsoleApplication
                     break;
                 }
 
+                if (response == "m")
+                {
+                    GenerateMinimalPuzzles();
+
+                    Out();
+
+                    Out("Press any key to continue.");
+
+                    System.Console.ReadKey();
+
+                    break;
+                }
+
                 if (response == "r")
                 {
                     GeneratePuzzles(true);
@@ -336,7 +351,7 @@ public class ConsoleApplication
 
         GeneratePuzzles(clues, puzzles, 0, true, 0);
     }
-    
+
     private void GeneratePuzzles(bool customThreads = false)
     {
         System.Console.Write("\n Clues to leave (17 - 72): ");
@@ -730,7 +745,7 @@ public class ConsoleApplication
         var lines = File.ReadAllLines(path);
 
         var count = lines.Length;
-        
+
         lines = [.. lines.Distinct()];
 
         lines.Sort();
@@ -738,16 +753,16 @@ public class ConsoleApplication
         var outputPath = Path.Combine(Path.GetDirectoryName(path)!, $"{Path.GetFileNameWithoutExtension(path)} Sorted.txt");
 
         File.Delete(outputPath);
-        
+
         File.WriteAllLines(outputPath, lines);
 
         Out();
-        
+
         foreach (var line in lines)
         {
             Out(line);
         }
-        
+
         Out();
 
         Out($"Sorted file: {Path.GetFileName(outputPath)}. {count - lines.Length} duplicate(s) removed.");
@@ -861,7 +876,7 @@ public class ConsoleApplication
 
         puzzles.AddRange(LoadPuzzlesInternal(filename));
 
-        
+
         return [.. puzzles];
     }
 
