@@ -109,11 +109,10 @@ public class HittingSetGenerator : IGenerator
             {
                 lock (FileLock)
                 {
-                    
+                    File.AppendAllLines(
+                        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"),
+                        [$"{DateTime.Now:ddd d MMM HH:mm:ss}, {clues}er: {puzzle.FlattenPuzzle()} - Nodes: {_nodes}"]);
                 }
-                File.AppendAllLines(
-                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"),
-                    [$"{DateTime.Now:ddd d MMM HH:mm:ss}, {clues}er: {puzzle.FlattenPuzzle()} - Nodes: {_nodes}"]);
             }
 
             return (true, puzzle);
