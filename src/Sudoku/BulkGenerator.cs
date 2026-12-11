@@ -6,7 +6,7 @@ public static class BulkGenerator
 {
     private static readonly Lock FileLock = new();
 
-    public static void Generate(int quantity, int cluesToLeave, int isomorphCount, Action<int[]> callback, int threads = 0)
+    public static void Generate(int quantity, int cluesToLeave, int isomorphCount, bool minimal, Action<int[]> callback, int threads = 0)
     {
         var workers = Math.Max(threads == 0 ? Environment.ProcessorCount / 2 : threads, 1);
 

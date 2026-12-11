@@ -310,6 +310,33 @@ public class ConsoleApplication
         visualiser.Visualise(1, 1);
     }
 
+    private void GenerateMinimalPuzzles(bool customThreads = false)
+    {
+        System.Console.Write("\n Maximum clues to leave (17 - 72): ");
+
+        var response = System.Console.ReadLine();
+
+        if (! int.TryParse(response, out var clues) || clues is < 17 or > 72)
+        {
+            Out("\n Invalid input.");
+
+            return;
+        }
+
+        System.Console.Write("\n Total number of puzzles to generate (0 to keep churning): ");
+
+        response = System.Console.ReadLine();
+
+        if (! int.TryParse(response, out var puzzles))
+        {
+            Out("\n Invalid input.");
+
+            return;
+        }
+
+        GeneratePuzzles(clues, puzzles, 0, true, 0);
+    }
+    
     private void GeneratePuzzles(bool customThreads = false)
     {
         System.Console.Write("\n Clues to leave (17 - 72): ");
@@ -361,10 +388,10 @@ public class ConsoleApplication
             }
         }
 
-        GeneratePuzzles(clues, puzzles, isomorphs, threads);
+        GeneratePuzzles(clues, puzzles, isomorphs, false, threads);
     }
 
-    private void GeneratePuzzles(int clues, int puzzleCount, int isomorphCount, int threads)
+    private void GeneratePuzzles(int clues, int puzzleCount, int isomorphCount, bool minimal, int threads)
     {
         System.Console.Clear();
 
@@ -397,7 +424,7 @@ public class ConsoleApplication
 
             GCSettings.LatencyMode = GCLatencyMode.SustainedLowLatency;
 
-            BulkGenerator.Generate(puzzleCount, clues, isomorphCount, PuzzleGenerated, threads);
+            BulkGenerator.Generate(puzzleCount, clues, isomorphCount, minimal, PuzzleGenerated, threads);
 
             GCSettings.LatencyMode = oldMode;
 
