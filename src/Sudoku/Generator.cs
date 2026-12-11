@@ -65,6 +65,10 @@ public class Generator : IGenerator
     {
         var puzzle = new int[81];
 
+        solvedPuzzle = [.. "728651493394782561165934728512397684876245139943816257437568912259173846681429375".Select(c => c - '0')];
+
+        Console.WriteLine("Overridden.");
+        
         solvedPuzzle.AsSpan().CopyTo(puzzle);
 
         solvedPuzzle.AsSpan().CopyTo(_originalPuzzle);
