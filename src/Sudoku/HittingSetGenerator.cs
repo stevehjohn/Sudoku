@@ -92,8 +92,7 @@ public class HittingSetGenerator : IGenerator
             BuildPuzzle(puzzle, minimal);
 
             var clues = minimal
-                ? PuzzleMinimiser.Minimise(puzzle, _solution,
-                    _solver, _random, cancellationToken)
+                ? PuzzleMinimiser.Minimise(puzzle, _solution, _solver, _random, cancellationToken)
                 : cluesToLeave;
 
             var solver = new Solver();
