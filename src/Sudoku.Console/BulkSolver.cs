@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime;
 using System.Text;
+using Sudoku.Extensions;
 
 namespace Sudoku.Console;
 
@@ -515,6 +516,8 @@ public class BulkSolver
         }
 
         _output.AppendLine(" └───────┴───────┴───────┘  └───────┴───────┴───────┘");
+
+        _output.AppendLine($"\n {right.Solution.FlattenPuzzle()}");
 
         if (solved > 0)
         {

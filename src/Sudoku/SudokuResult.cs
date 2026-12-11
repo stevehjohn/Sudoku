@@ -22,6 +22,8 @@ public class SudokuResult
 
     public int this[int index] => _solution[index];
 
+    public int[] Solution => [.._solution];
+    
     public SudokuResult(int[] solution, bool solved, int steps, double elapsedMilliseconds, List<Move> history, List<int>[] initialCandidates, int solutionCount, string message)
     {
         _solution = solution;
