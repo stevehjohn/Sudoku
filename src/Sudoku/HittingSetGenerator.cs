@@ -5,6 +5,12 @@ namespace Sudoku;
 
 public class HittingSetGenerator : IGenerator
 {
+    private static readonly Int128[] CellBits = [.. Enumerable.Range(0, 81).Select(i => Int128.One << i)];
+
+    private static readonly Int128[] HouseMasks = BuildHouseMasks();
+
+    private static readonly Lock FileLock = new();
+
     public bool LastSearchExhausted { get; private set; }
 
     private readonly int[] _candidates = new int[729];
@@ -22,10 +28,6 @@ public class HittingSetGenerator : IGenerator
     private readonly int[] _levelSeen = new int[90];
 
     private readonly int[] _window = new int[81];
-
-    private static readonly Int128[] CellBits = [.. Enumerable.Range(0, 81).Select(i => Int128.One << i)];
-
-    private static readonly Int128[] HouseMasks = BuildHouseMasks();
 
     private readonly Solver _solver = new();
 
@@ -52,7 +54,7 @@ public class HittingSetGenerator : IGenerator
     private CancellationToken _cancellationToken;
 
     private Int128 _found;
-
+    
     public (bool Succeeded, int[] Puzzle) Generate(int[] solvedPuzzle, int cluesToLeave, bool minimal, CancellationToken cancellationToken)
     {
         LastSearchExhausted = false;
@@ -89,6 +91,11 @@ public class HittingSetGenerator : IGenerator
         {
             BuildPuzzle(puzzle, minimal);
 
+            var clues = minimal
+                ? PuzzleMinimiser.Minimise(puzzle, _solution,
+                    _solver, _random, cancellationToken)
+                : cluesToLeave;
+
             var solver = new Solver();
 
             var result = solver.Solve(puzzle);
@@ -98,9 +105,15 @@ public class HittingSetGenerator : IGenerator
                 return (false, puzzle);
             }
 
-            if (cluesToLeave < 21)
+            if (clues < 21)
             {
-                File.AppendAllLines(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"), [$"{DateTime.Now:ddd d MMM HH:mm:ss}, {cluesToLeave}er: {puzzle.FlattenPuzzle()} - Nodes: {_nodes}"]);
+                lock (FileLock)
+                {
+                    
+                }
+                File.AppendAllLines(
+                    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"),
+                    [$"{DateTime.Now:ddd d MMM HH:mm:ss}, {clues}er: {puzzle.FlattenPuzzle()} - Nodes: {_nodes}"]);
             }
 
             return (true, puzzle);

@@ -83,9 +83,18 @@ public class Generator : IGenerator
 
             if (RemoveCells(puzzle, 81 - cluesToLeave, cluesToLeave, cancellationToken) == RemoveResult.Success)
             {
-                if (minimal)
+                var clues = minimal
+                    ? PuzzleMinimiser.Minimise(puzzle, _originalPuzzle, _solver, _random, cancellationToken)
+                    : cluesToLeave;
+
+                if (clues < 21)
                 {
-                    PuzzleMinimiser.Minimise(puzzle, _originalPuzzle, _solver, _random, cancellationToken);
+                    lock (FileLock)
+                    {
+                        File.AppendAllLines(
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"),
+                            [$"{DateTime.Now:ddd d MMM HH:mm:ss}, {clues}er: {puzzle.FlattenPuzzle()} - Uniqueness checks: {_uniquenessChecks:N0}, removal failures: {_removalFailures:N0}"]);
+                    }
                 }
 
                 return (true, puzzle);
@@ -178,14 +187,6 @@ public class Generator : IGenerator
     {
         if (cellsToRemove == 0)
         {
-            if (targetClues < 21)
-            {
-                lock (FileLock)
-                {
-                    File.AppendAllLines(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"), [$"{DateTime.Now:ddd d MMM HH:mm:ss}, {targetClues}er: {puzzle.FlattenPuzzle()} - Uniqueness checks: {_uniquenessChecks:N0}, removal failures: {_removalFailures:N0}"]);
-                }
-            }
-
             return RemoveResult.Success;
         }
 
