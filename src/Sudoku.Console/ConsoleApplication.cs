@@ -423,7 +423,7 @@ public class ConsoleApplication
             File.Delete(filename);
         }
 
-        Out($"\n {DateTime.Now:ddd d MMM HH:mm:ss}: Generating {clues} clue puzzle{(puzzleCount > 1 ? "s" : string.Empty)}...\n");
+        Out($"\n {DateTime.Now:ddd d MMM HH:mm:ss}: Generating {clues} clue puzzle{(puzzleCount != 1 ? "s" : string.Empty)}...\n");
 
         using var stream = new FileStream(filename, FileMode.Create);
 
@@ -500,9 +500,9 @@ public class ConsoleApplication
             length++;
         }
 
-        System.Console.Title = $"Sudoku ({_count}/{_target})";
-
-        Out($"{DateTime.Now:ddd d MMM HH:mm:ss} ({_count.ToString().PadLeft(length)}/{_target}):");
+        System.Console.Title = $"Sudoku ({_count}/{(_target == 0 ? "∞" : _target.ToString())})";
+        
+        Out($"{DateTime.Now:ddd d MMM HH:mm:ss} ({_count.ToString().PadLeft(length)}/{(_target == 0 ? "∞" : _target.ToString())}):");
 
         System.Console.WriteLine();
 
