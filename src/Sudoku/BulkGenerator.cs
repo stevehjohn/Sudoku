@@ -22,8 +22,9 @@ public static class BulkGenerator
 
         var solvedPuzzleReuseCount = cluesToLeave switch
         {
-            < 18 => 1,
-            < 22 => 10,
+            < 18 => 10,
+            < 19 => 50,
+            < 22 => 100,
             < 25 => 100,
             _ => 1_000
         };
