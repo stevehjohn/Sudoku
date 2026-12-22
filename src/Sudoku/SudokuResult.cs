@@ -83,22 +83,22 @@ public class SudokuResult
             switch (move.Type)
             {
                 case MoveType.NakedSingle:
-                    Console.WriteLine($" - Naked single {move.Value} at ({move.X}, {move.Y})");
+                    Console.WriteLine($" - Naked single {move.Value} at ({move.X + 1}, {move.Y + 1})");
                     break;
 
                 case MoveType.HiddenSingle:
-                    Console.WriteLine($" - Hidden single {move.Value} at ({move.X}, {move.Y})");
+                    Console.WriteLine($" - Hidden single {move.Value} at ({move.X + 1}, {move.Y + 1})");
                     break;
                 
                 case MoveType.NoCandidates:
-                    Console.WriteLine($" - No candidates at ({move.X}, {move.Y})");
+                    Console.WriteLine($" - No candidates at ({move.X + 1}, {move.Y + 1})");
                     break;
 
                 case MoveType.None:
                 case MoveType.Guess:
                 case MoveType.Backtrack:
                 default:
-                    Console.WriteLine($" - Guess of {move.Value} at ({move.X}, {move.Y}). Candidates: {string.Join(", ", move.Candidates)}");
+                    Console.WriteLine($" - Guess of {move.Value} at ({move.X + 1}, {move.Y + 1}). Candidates: {string.Join(", ", move.Candidates)}");
                     break;
             }
         }
