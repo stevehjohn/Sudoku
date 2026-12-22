@@ -22,10 +22,10 @@ public static class BulkGenerator
 
         var solvedPuzzleReuseCount = cluesToLeave switch
         {
-            < 18 => 1,
-            < 22 => 10,
-            < 25 => 100,
-            _ => 1_000
+            < 18 => 1_000,
+            < 22 => 10_000,
+            < 25 => 100_000,
+            _ => 1_000_000
         };
 
         if (cluesToLeave < 21)
@@ -80,8 +80,6 @@ public static class BulkGenerator
                     {
                         continue;
                     }
-
-                    puzzleUsages = solvedPuzzleReuseCount;
 
                     if (Interlocked.Increment(ref count) > quantity && quantity > 0)
                     {
