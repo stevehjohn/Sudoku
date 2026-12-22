@@ -41,7 +41,33 @@ public class HittingSetGenerator : IGenerator
 
     private readonly int[] _stack = new int[18];
 
-    private int[] _solution;
+    private enum NodeResult
+    {
+        Pruned,
+        Found,
+        Branch
+    }
+
+    private struct SearchFrame
+    {
+        public Int128 Chosen;
+        public Int128 Excluded;
+        public bool Entered;
+        public int Next;
+        public int Count;
+    }
+
+    private readonly SearchFrame[] _frames = new SearchFrame[90];
+
+    private readonly int[][] _orders = [.. Enumerable.Range(0, 90).Select(_ => new int[81])];
+
+    private readonly HashSet<Int128> _emitted = [];
+
+    private int _depth = -1;
+
+    private bool _minimal;
+
+    private int[] _solution = [];
 
     private int _clues;
 
@@ -49,51 +75,54 @@ public class HittingSetGenerator : IGenerator
 
     private long _nodeLimit;
 
-    private bool _stopped;
-
     private CancellationToken _cancellationToken;
 
     private Int128 _found;
-    
+
     public (bool Succeeded, int[] Puzzle) Generate(int[] solvedPuzzle, int cluesToLeave, bool minimal, CancellationToken cancellationToken)
     {
         LastSearchExhausted = false;
-
-        _solution = solvedPuzzle;
-
-        _clues = cluesToLeave;
 
         _nodes = 0;
 
         _nodeLimit = NodeLimit;
 
-        _stopped = false;
-
         _cancellationToken = cancellationToken;
-
-        _sets.Clear();
-
-        _setLookup.Clear();
-
-        SeedTwoDigitSets();
-
-        SeedWindowSets();
-
-        _sets.Sort((a, b) => Int128.PopCount(a).CompareTo(Int128.PopCount(b)));
-
-        _levels[0].Clear();
-
-        _levelSeen[0] = 0;
 
         var puzzle = new int[81];
 
-        if (Search(0, 0, 0))
+        if (cancellationToken.IsCancellationRequested)
+        {
+            return (false, puzzle);
+        }
+
+        if (_clues != cluesToLeave || _minimal != minimal || ! solvedPuzzle.AsSpan().SequenceEqual(_solution))
+        {
+            StartSearch(solvedPuzzle, cluesToLeave, minimal);
+        }
+
+        while (Search())
         {
             BuildPuzzle(puzzle, minimal);
 
             var clues = minimal
                 ? PuzzleMinimiser.Minimise(puzzle, _solution, _solver, _random, cancellationToken)
                 : cluesToLeave;
+
+            Int128 mask = 0;
+
+            for (var i = 0; i < 81; i++)
+            {
+                if (puzzle[i] != 0)
+                {
+                    mask |= CellBits[i];
+                }
+            }
+
+            if (! _emitted.Add(mask))
+            {
+                continue;
+            }
 
             var solver = new Solver();
 
@@ -117,23 +146,123 @@ public class HittingSetGenerator : IGenerator
             return (true, puzzle);
         }
 
-        LastSearchExhausted = ! _stopped;
+        LastSearchExhausted = _depth < 0 && ! cancellationToken.IsCancellationRequested;
 
         return (false, puzzle);
     }
 
-    private bool Search(int depth, Int128 chosen, Int128 excluded)
+    private void StartSearch(int[] solvedPuzzle, int cluesToLeave, bool minimal)
     {
-        if (++_nodes > _nodeLimit || ((_nodes & 1023) == 0 && _cancellationToken.IsCancellationRequested))
-        {
-            _stopped = true;
+        _solution = (int[]) solvedPuzzle.Clone();
 
-            return false;
+        _clues = cluesToLeave;
+
+        _minimal = minimal;
+
+        _sets.Clear();
+
+        _setLookup.Clear();
+
+        _emitted.Clear();
+
+        SeedTwoDigitSets();
+
+        SeedWindowSets();
+
+        _sets.Sort((a, b) => Int128.PopCount(a).CompareTo(Int128.PopCount(b)));
+
+        _levels[0].Clear();
+
+        _levelSeen[0] = 0;
+
+        _frames[0] = default;
+
+        _depth = 0;
+    }
+
+    private bool Search()
+    {
+        while (_depth >= 0)
+        {
+            if (_cancellationToken.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            ref var frame = ref _frames[_depth];
+
+            if (! frame.Entered)
+            {
+                if (_nodes >= _nodeLimit)
+                {
+                    return false;
+                }
+
+                _nodes++;
+
+                var result = PrepareNode(_depth, frame.Chosen, frame.Excluded, _orders[_depth], out var count);
+
+                switch (result)
+                {
+                    case NodeResult.Pruned:
+                        _depth--;
+                        continue;
+
+                    case NodeResult.Found:
+                        _depth--;
+                        return true;
+
+                    case NodeResult.Branch:
+                        frame.Entered = true;
+                        frame.Count = count;
+                        frame.Next = 0;
+                        break;
+                }
+            }
+
+            if (frame.Next >= frame.Count)
+            {
+                _depth--;
+                continue;
+            }
+
+            var bit = CellBits[_orders[_depth][frame.Next++]];
+
+            var unhit = _levels[_depth];
+
+            var child = _levels[_depth + 1];
+
+            child.Clear();
+
+            for (var i = 0; i < unhit.Count; i++)
+            {
+                if ((unhit[i] & bit) == 0)
+                {
+                    child.Add(unhit[i]);
+                }
+            }
+
+            _levelSeen[_depth + 1] = _levelSeen[_depth];
+
+            _frames[_depth + 1] = new SearchFrame
+            {
+                Chosen = frame.Chosen | bit,
+                Excluded = frame.Excluded
+            };
+
+            frame.Excluded |= bit;
+
+            _depth++;
         }
 
-        var unhit = _levels[depth];
+        return false;
+    }
 
-        Span<int> order = stackalloc int[81];
+    private NodeResult PrepareNode(int depth, Int128 chosen, Int128 excluded, Span<int> order, out int orderCount)
+    {
+        orderCount = 0;
+
+        var unhit = _levels[depth];
 
         Span<int> score = stackalloc int[81];
 
@@ -176,7 +305,7 @@ public class HittingSetGenerator : IGenerator
 
                 if (size == 0)
                 {
-                    return false;
+                    return NodeResult.Pruned;
                 }
 
                 if (size < bestSize)
@@ -196,7 +325,7 @@ public class HittingSetGenerator : IGenerator
 
             if (depth + packing > _clues)
             {
-                return false;
+                return NodeResult.Pruned;
             }
 
             if (bestSize == int.MaxValue)
@@ -210,7 +339,7 @@ public class HittingSetGenerator : IGenerator
                 {
                     _found = chosen;
 
-                    return true;
+                    return NodeResult.Found;
                 }
 
                 AddSet(Minimise(differences));
@@ -218,7 +347,7 @@ public class HittingSetGenerator : IGenerator
                 continue;
             }
 
-            var orderCount = 0;
+            orderCount = 0;
 
             var remainingCells = best;
 
@@ -275,40 +404,7 @@ public class HittingSetGenerator : IGenerator
                 score[j + 1] = scoreValue;
             }
 
-            var excludedHere = excluded;
-
-            var child = _levels[depth + 1];
-
-            for (var o = 0; o < orderCount; o++)
-            {
-                var bit = CellBits[order[o]];
-
-                child.Clear();
-
-                for (var i = 0; i < unhit.Count; i++)
-                {
-                    if ((unhit[i] & bit) == 0)
-                    {
-                        child.Add(unhit[i]);
-                    }
-                }
-
-                _levelSeen[depth + 1] = _levelSeen[depth];
-
-                if (Search(depth + 1, chosen | bit, excludedHere))
-                {
-                    return true;
-                }
-
-                if (_stopped)
-                {
-                    return false;
-                }
-
-                excludedHere |= bit;
-            }
-
-            return false;
+            return NodeResult.Branch;
         }
     }
 
@@ -420,7 +516,7 @@ public class HittingSetGenerator : IGenerator
 
                     if (Int128.PopCount(component) <= 12)
                     {
-                        _sets.Add(component);
+                        AddSet(component);
                     }
                 }
             }
@@ -436,7 +532,7 @@ public class HittingSetGenerator : IGenerator
             if ((_found & CellBits[i]) != 0)
             {
                 puzzle[i] = _solution[i];
-                
+
                 count++;
             }
             else
@@ -460,7 +556,7 @@ public class HittingSetGenerator : IGenerator
             }
 
             puzzle[cell] = _solution[cell];
-            
+
             count++;
         }
     }
