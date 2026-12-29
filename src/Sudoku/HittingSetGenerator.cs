@@ -17,9 +17,9 @@ public class HittingSetGenerator : IGenerator
 
     private readonly int[] _candidateCounts = new int[81];
 
-    private long NodeLimit { get; init; } = 2_000_000;
+    private static long NodeLimit => 2_000_000;
 
-    private bool UseHigherDegreePruning { get; init; } = true;
+    private static bool UseHigherDegreePruning => true;
 
     private long HigherDegreePrunes { get; set; }
 
@@ -225,6 +225,7 @@ public class HittingSetGenerator : IGenerator
 
                 var result = PrepareNode(_depth, frame.Chosen, frame.Excluded, _orders[_depth], out var count);
 
+                // ReSharper disable once SwitchStatementHandlesSomeKnownEnumValuesWithDefault
                 switch (result)
                 {
                     case NodeResult.Pruned:
@@ -486,7 +487,7 @@ public class HittingSetGenerator : IGenerator
 
         var result = new List<Int128>(DegreeTwoSetLimit);
 
-        foreach (var mask in lookup.OrderBy(mask => Int128.PopCount(mask)).ThenBy(mask => mask))
+        foreach (var mask in lookup.OrderBy(Int128.PopCount).ThenBy(mask => mask))
         {
             if (result.Any(smaller => (smaller & mask) == smaller))
             {
@@ -504,7 +505,7 @@ public class HittingSetGenerator : IGenerator
         return [.. result];
     }
 
-    private bool HigherDegreeContradiction(Int128 _, ReadOnlySpan<Int128> packedSets, ReadOnlySpan<Int128> unhit)
+    private static bool HigherDegreeContradiction(Int128 _, ReadOnlySpan<Int128> packedSets, ReadOnlySpan<Int128> unhit)
     {
         Int128 available = 0;
 

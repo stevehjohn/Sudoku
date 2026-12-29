@@ -207,7 +207,7 @@ public class Solver
         return true;
     }
     
-    private bool Initialise(Span<int> puzzle)
+    private bool Initialise(ReadOnlySpan<int> puzzle)
     {
         _solutionCount = 0;
 

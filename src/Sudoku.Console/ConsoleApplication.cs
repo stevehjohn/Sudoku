@@ -489,29 +489,29 @@ public class ConsoleApplication
 
         _writer.WriteLine(flattenedPuzzle);
 
-        // var length = 0;
-        //
-        // var i = _target;
-        //
-        // while (i > 0)
-        // {
-        //     i /= 10;
-        //
-        //     length++;
-        // }
+        var length = 0;
+        
+        var i = _target;
+        
+        while (i > 0)
+        {
+            i /= 10;
+        
+            length++;
+        }
 
-        // System.Console.Title = $"Sudoku ({_count}/{(_target == 0 ? "∞" : _target.ToString())})";
-        //
-        // Out($"{DateTime.Now:ddd d MMM HH:mm:ss} ({_count.ToString().PadLeft(length)}/{(_target == 0 ? "∞" : _target.ToString())}):");
-        //
-        // System.Console.WriteLine();
-        //
-        // Out(flattenedPuzzle);
-        //
-        // if (_target > 1)
-        // {
-        //     System.Console.CursorTop -= 3;
-        // }
+        System.Console.Title = $"Sudoku ({_count}/{(_target == 0 ? "∞" : _target.ToString())})";
+        
+        Out($"{DateTime.Now:ddd d MMM HH:mm:ss} ({_count.ToString().PadLeft(length)}/{(_target == 0 ? "∞" : _target.ToString())}):");
+        
+        System.Console.WriteLine();
+        
+        Out(flattenedPuzzle);
+        
+        if (_target > 1)
+        {
+            System.Console.CursorTop -= 3;
+        }
     }
 
     private static void RunTestSuite()
