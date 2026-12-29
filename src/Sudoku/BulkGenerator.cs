@@ -28,17 +28,14 @@ public static class BulkGenerator
             _ => 1_000
         };
 
-        if (cluesToLeave < 22)
+        lock (FileLock)
         {
-            lock (FileLock)
-            {
-                File.AppendAllLines(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"), [$"{DateTime.Now:ddd d MMM HH:mm:ss}: Started search for {cluesToLeave} clue puzzle(s)."]);
-            }
+            File.AppendAllLines(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Sudoku.log"), [$"{DateTime.Now:ddd d MMM HH:mm:ss}: Started search for {cluesToLeave} clue puzzle(s)."]);
         }
 
         for (var i = 0; i < workers; i++)
         {
-            IGenerator generator = cluesToLeave < 22 ? new HittingSetGenerator() : new Generator();
+            IGenerator generator = cluesToLeave < 23 ? new HittingSetGenerator() : new Generator();
             
             tasks[i] = Task.Run(() =>
             {
