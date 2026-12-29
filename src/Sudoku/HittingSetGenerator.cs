@@ -154,7 +154,7 @@ public class HittingSetGenerator : IGenerator
                 return (false, puzzle);
             }
 
-            if (clues < 21)
+            if (clues < 22)
             {
                 lock (FileLock)
                 {
