@@ -17,7 +17,17 @@ public class HittingSetGenerator : IGenerator
 
     private readonly int[] _candidateCounts = new int[81];
 
-    private const long NodeLimit = 2_000_000;
+    private long NodeLimit { get; init; } = 2_000_000;
+
+    private bool UseHigherDegreePruning { get; init; } = true;
+
+    private long HigherDegreePrunes { get; set; }
+
+    private Int128[] _degreeTwoSets = [];
+
+    private const int DegreeTwoSeedLimit = 128;
+
+    private const int DegreeTwoSetLimit = 128;
 
     private const int WindowCount = 400;
 
@@ -31,7 +41,16 @@ public class HittingSetGenerator : IGenerator
 
     private readonly Solver _solver = new();
 
-    private readonly Random _random = new();
+    private readonly Random _random;
+
+    public HittingSetGenerator() : this(new Random())
+    {
+    }
+
+    private HittingSetGenerator(Random random)
+    {
+        _random = random;
+    }
 
     private readonly List<Int128> _sets = [];
 
@@ -84,6 +103,8 @@ public class HittingSetGenerator : IGenerator
         LastSearchExhausted = false;
 
         _nodes = 0;
+
+        HigherDegreePrunes = 0;
 
         _nodeLimit = NodeLimit;
 
@@ -170,6 +191,8 @@ public class HittingSetGenerator : IGenerator
         SeedWindowSets();
 
         _sets.Sort((a, b) => Int128.PopCount(a).CompareTo(Int128.PopCount(b)));
+
+        _degreeTwoSets = UseHigherDegreePruning ? BuildDegreeTwoSets(_sets) : [];
 
         _levels[0].Clear();
 
@@ -266,6 +289,8 @@ public class HittingSetGenerator : IGenerator
 
         Span<int> score = stackalloc int[81];
 
+        Span<Int128> packedSets = stackalloc Int128[81];
+
         while (true)
         {
             while (_levelSeen[depth] < _sets.Count)
@@ -319,12 +344,28 @@ public class HittingSetGenerator : IGenerator
                 {
                     packed |= available;
 
+                    if (UseHigherDegreePruning)
+                    {
+                        packedSets[packing] = available;
+                    }
+
                     packing++;
                 }
             }
 
             if (depth + packing > _clues)
             {
+                return NodeResult.Pruned;
+            }
+
+            if (UseHigherDegreePruning && packing > 0 &&
+                (depth + packing == _clues
+                    ? HigherDegreeContradiction(chosen, packedSets[..packing], sets)
+                    : depth + packing == _clues - 1 &&
+                      HigherDegreePackingContradiction(chosen, excluded, packedSets[..packing])))
+            {
+                HigherDegreePrunes++;
+
                 return NodeResult.Pruned;
             }
 
@@ -406,6 +447,179 @@ public class HittingSetGenerator : IGenerator
 
             return NodeResult.Branch;
         }
+    }
+
+    private static Int128[] BuildDegreeTwoSets(List<Int128> sets)
+    {
+        var lookup = new HashSet<Int128>();
+
+        var count = Math.Min(sets.Count, DegreeTwoSeedLimit);
+
+        for (var i = 0; i < count; i++)
+        {
+            var a = sets[i];
+
+            for (var j = i + 1; j < count; j++)
+            {
+                var b = sets[j];
+
+                var intersection = a & b;
+
+                if (intersection == 0)
+                {
+                    continue;
+                }
+
+                for (var k = j + 1; k < count; k++)
+                {
+                    var c = sets[k];
+
+                    if ((intersection & c) != 0 || (a & c) == 0 || (b & c) == 0)
+                    {
+                        continue;
+                    }
+
+                    lookup.Add(a | b | c);
+                }
+            }
+        }
+
+        var result = new List<Int128>(DegreeTwoSetLimit);
+
+        foreach (var mask in lookup.OrderBy(mask => Int128.PopCount(mask)).ThenBy(mask => mask))
+        {
+            if (result.Any(smaller => (smaller & mask) == smaller))
+            {
+                continue;
+            }
+
+            result.Add(mask);
+
+            if (result.Count == DegreeTwoSetLimit)
+            {
+                break;
+            }
+        }
+
+        return [.. result];
+    }
+
+    private bool HigherDegreeContradiction(Int128 _, ReadOnlySpan<Int128> packedSets, ReadOnlySpan<Int128> unhit)
+    {
+        Int128 available = 0;
+
+        foreach (var mask in packedSets)
+        {
+            available |= mask;
+        }
+
+        Span<Int128> domains = stackalloc Int128[packedSets.Length];
+
+        packedSets.CopyTo(domains);
+
+        Span<int> groupByCell = stackalloc int[81];
+
+        for (var group = 0; group < packedSets.Length; group++)
+        {
+            var bits = packedSets[group];
+
+            while (bits != 0)
+            {
+                groupByCell[(int) Int128.TrailingZeroCount(bits)] = group;
+
+                bits &= bits - 1;
+            }
+        }
+
+        foreach (var set in unhit)
+        {
+            var candidates = set & available;
+
+            if (candidates == 0)
+            {
+                return true;
+            }
+
+            var group = groupByCell[(int) Int128.TrailingZeroCount(candidates)];
+
+            if ((candidates & packedSets[group]) == candidates)
+            {
+                domains[group] &= candidates;
+
+                if (domains[group] == 0)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool HigherDegreePackingContradiction(Int128 chosen, Int128 excluded, ReadOnlySpan<Int128> packedSets)
+    {
+        Int128 occupied = 0;
+
+        foreach (var mask in packedSets)
+        {
+            occupied |= mask;
+        }
+
+        Span<Int128> groups = stackalloc Int128[packedSets.Length];
+
+        packedSets.CopyTo(groups);
+
+        Int128 upgraded = 0;
+
+        foreach (var region in _degreeTwoSets)
+        {
+            if ((region & chosen) != 0)
+            {
+                continue;
+            }
+
+            var candidates = region & ~excluded;
+
+            if ((candidates & upgraded) != 0)
+            {
+                continue;
+            }
+
+            var overlap = candidates & occupied;
+
+            if (overlap == 0)
+            {
+                return true;
+            }
+
+            for (var i = 0; i < groups.Length; i++)
+            {
+                var group = groups[i];
+
+                if ((group & overlap) == 0)
+                {
+                    continue;
+                }
+
+                if ((group & overlap) == overlap)
+                {
+                    if (upgraded != 0)
+                    {
+                        return true;
+                    }
+
+                    occupied = (occupied & ~group) | candidates;
+
+                    groups[i] = 0;
+
+                    upgraded = candidates;
+                }
+
+                break;
+            }
+        }
+
+        return false;
     }
 
     private Int128 Minimise(Int128 set)
