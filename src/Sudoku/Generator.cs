@@ -87,7 +87,7 @@ public class Generator : IGenerator
                     ? PuzzleMinimiser.Minimise(puzzle, _originalPuzzle, _solver, _random, cancellationToken)
                     : cluesToLeave;
 
-                if (clues < 21)
+                if (clues < 24)
                 {
                     lock (FileLock)
                     {
