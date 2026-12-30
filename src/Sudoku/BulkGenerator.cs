@@ -1,14 +1,19 @@
 // ReSharper disable AccessToDisposedClosure
 
+using System.Runtime.InteropServices;
+
 namespace Sudoku;
 
-public static class BulkGenerator
+public static partial class BulkGenerator
 {
+    [LibraryImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
+    private static partial double CGEventSourceSecondsSinceLastEventType(int stateId, uint eventType);
+
     private static readonly Lock FileLock = new();
 
     public static void Generate(int quantity, int cluesToLeave, int isomorphCount, bool minimal, Action<int[]> callback, int threads = 0)
     {
-        var workers = Math.Max(threads == 0 ? Environment.ProcessorCount / 2 : threads, 1);
+        var workers = Math.Max(threads == 0 ? Environment.ProcessorCount : threads, 1);
 
         var count = 0;
 
@@ -36,18 +41,43 @@ public static class BulkGenerator
         for (var i = 0; i < workers; i++)
         {
             IGenerator generator = cluesToLeave < 24 ? new HittingSetGenerator() : new Generator();
-            
-            tasks[i] = Task.Run(() =>
+
+            var quietWorkers = Math.Min(workers, 4);
+
+            var workerIndex = i;
+
+            tasks[i] = Task.Run(async () =>
             {
+                var nextIdleCheck = 0L;
+
                 var puzzleUsages = -1;
 
                 var puzzle = new int[81];
 
                 while (! cancellationToken.IsCancellationRequested)
                 {
+                    if (OperatingSystem.IsMacOS() && workerIndex >= quietWorkers && Environment.TickCount64 >= nextIdleCheck)
+                    {
+                        if (CGEventSourceSecondsSinceLastEventType(0, uint.MaxValue) < 300)
+                        {
+                            try
+                            {
+                                await Task.Delay(1000, cancellationToken);
+                            }
+                            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                            {
+                                break;
+                            }
+
+                            continue;
+                        }
+
+                        nextIdleCheck = Environment.TickCount64 + 1000;
+                    }
+
                     if (Volatile.Read(ref count) >= quantity && quantity > 0)
                     {
-                        cancellationTokenSource.Cancel();
+                        await cancellationTokenSource.CancelAsync();
 
                         break;
                     }
