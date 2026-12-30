@@ -6,6 +6,12 @@ namespace Sudoku;
 
 public static partial class BulkGenerator
 {
+    [LibraryImport("user32.dll")]
+    private static partial int GetLastInputInfo(ref LastInputInfo info);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetTickCount();
+
     [LibraryImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")]
     private static partial double CGEventSourceSecondsSinceLastEventType(int stateId, uint eventType);
 
@@ -14,7 +20,7 @@ public static partial class BulkGenerator
     public static void Generate(int quantity, int cluesToLeave, int isomorphCount, bool minimal, Action<int[]> callback, int threads = 0)
     {
         var workers = Math.Max(threads == 0 ? Environment.ProcessorCount * 3 / 4 : threads, 1);
-        
+
         var count = 0;
 
         using var cancellationTokenSource = new CancellationTokenSource();
@@ -58,7 +64,7 @@ public static partial class BulkGenerator
                 {
                     if (OperatingSystem.IsMacOS() && workerIndex >= quietWorkers && Environment.TickCount64 >= nextIdleCheck)
                     {
-                        if (CGEventSourceSecondsSinceLastEventType(0, uint.MaxValue) < 300)
+                        if (GetIdleSeconds() < 300)
                         {
                             try
                             {
@@ -144,5 +150,27 @@ public static partial class BulkGenerator
         }
 
         Task.WaitAll(tasks, CancellationToken.None);
+    }
+
+    private static double GetIdleSeconds()
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            return CGEventSourceSecondsSinceLastEventType(0, uint.MaxValue);
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            var info = new LastInputInfo
+            {
+                Size = (uint) Marshal.SizeOf<LastInputInfo>()
+            };
+
+            return GetLastInputInfo(ref info) != 0
+                ? unchecked(GetTickCount() - info.Time) / 1000.0
+                : 0;
+        }
+
+        return double.PositiveInfinity;
     }
 }
