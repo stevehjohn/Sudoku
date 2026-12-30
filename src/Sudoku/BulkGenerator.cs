@@ -110,7 +110,7 @@ public static partial class BulkGenerator
 
                     if (Interlocked.Increment(ref count) > quantity && quantity > 0)
                     {
-                        cancellationTokenSource.Cancel();
+                        await cancellationTokenSource.CancelAsync();
 
                         break;
                     }
@@ -128,7 +128,7 @@ public static partial class BulkGenerator
                         {
                             if (Interlocked.Increment(ref count) > quantity && quantity > 0)
                             {
-                                cancellationTokenSource.Cancel();
+                                await cancellationTokenSource.CancelAsync();
 
                                 break;
                             }
