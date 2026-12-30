@@ -349,7 +349,7 @@ public class ConsoleApplication
             return;
         }
 
-        System.Console.Write("\n Threads to use (0 for default, processor count / 2): ");
+        System.Console.Write("\n Threads to use (0 for default, 3/4 of processor count): ");
 
         response = System.Console.ReadLine();
 
