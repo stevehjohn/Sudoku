@@ -349,7 +349,18 @@ public class ConsoleApplication
             return;
         }
 
-        GeneratePuzzles(clues, puzzles, 0, true, 0);
+        System.Console.Write("\n Threads to use (0 for default, processor count / 2): ");
+
+        response = System.Console.ReadLine();
+
+        if (! int.TryParse(response, out var threads))
+        {
+            Out("\n Invalid input.");
+
+            return;
+        }
+
+        GeneratePuzzles(clues, puzzles, 0, true, threads);
     }
 
     private void GeneratePuzzles(bool customThreads = false)
