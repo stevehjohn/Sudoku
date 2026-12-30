@@ -64,7 +64,7 @@ public static partial class BulkGenerator
                 {
                     if (OperatingSystem.IsMacOS() && workerIndex >= quietWorkers && Environment.TickCount64 >= nextIdleCheck)
                     {
-                        if (GetIdleSeconds() < 300)
+                        if (GetIdleSeconds() < 10)
                         {
                             try
                             {
