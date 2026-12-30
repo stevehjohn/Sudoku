@@ -12,23 +12,16 @@
         <Description>A dotnet Sudoku solver and generator.</Description>
         <PackageProjectUrl>https://github.com/stevehjohn/Sudoku</PackageProjectUrl>
         <LangVersion>15</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     </PropertyGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
-    </PropertyGroup>
-
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-      <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
-    </PropertyGroup>
-    
     <PropertyGroup>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="../../README.md" Pack="true" PackagePath="/" />
+        <None Include="../../README.md" Pack="true" PackagePath="/"/>
     </ItemGroup>
-    
+
 </Project>

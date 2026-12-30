@@ -58,7 +58,7 @@ public static partial class BulkGenerator
                 {
                     if (OperatingSystem.IsMacOS() && workerIndex >= quietWorkers && Environment.TickCount64 >= nextIdleCheck)
                     {
-                        if (CGEventSourceSecondsSinceLastEventType(0, uint.MaxValue) < 300)
+                        if (CGEventSourceSecondsSinceLastEventType(0, uint.MaxValue) < 10)
                         {
                             try
                             {
