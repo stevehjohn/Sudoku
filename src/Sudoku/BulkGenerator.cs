@@ -13,8 +13,8 @@ public static partial class BulkGenerator
 
     public static void Generate(int quantity, int cluesToLeave, int isomorphCount, bool minimal, Action<int[]> callback, int threads = 0)
     {
-        var workers = Math.Max(threads == 0 ? Environment.ProcessorCount * 0.75 : threads, 1);
-
+        var workers = Math.Max(threads == 0 ? Environment.ProcessorCount * 3 / 4 : threads, 1);
+        
         var count = 0;
 
         using var cancellationTokenSource = new CancellationTokenSource();
